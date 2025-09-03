@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">A. 後編成參考</h1>
+
+<!-- UID -->
+<form class="mb-3 flex items-center gap-2">
+  <label class="text-sm">你的ID：</label>
+  <input type="text" id="uid" value="{{ uid }}" class="border rounded px-2 py-1 text-sm">
+  <a id="go" class="text-sm px-3 py-1 rounded bg-black text-white" href="/a?uid={{ uid }}">刷新</a>
+</form>
+<script>
+  const uidInput = document.getElementById('uid');
+  const go = document.getElementById('go');
+  uidInput.addEventListener('input', () => {
+    go.href = '/a?uid=' + encodeURIComponent(uidInput.value || 'demo');
+  });
+</script>
+
+<!-- 進度 / 占比卡片 -->
+<div class="mb-4" hx-get="/frag/progress?uid={{ uid }}&metric=refs" hx-trigger="load, every 10s" hx-swap="outerHTML"></div>
+
+</br>
+
+<!-- 主內容 -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+  <!-- 左卡：內容 -->
+  <div class="p-4 rounded-xl bg-white shadow space-y-3">
+    <!-- 標題列：Key + 下一筆（跳過） -->
+    <div class="flex items-center justify-between">
+      <div class="text-xs text-gray-500">Key</div>
+      <a class="text-xs px-2 py-1 rounded bg-gray-900 text-white" href="/a?uid={{ uid }}&skip={{ h.id }}" title="跳過此筆並前往下一筆">
+        下一筆（跳過）
+      </a>
+    </div>
+    <div class="font-mono text-sm">{{ seg.seg_key }}</div>
+
+    <div class="text-xs text-gray-500">Source (EN)</div>
+    <pre class="whitespace-pre-wrap text-sm p-2 bg-gray-50 border rounded">{{ seg.src }}</pre>
+
+    <div class="text-xs text-gray-500">Hypothesis ({{ h.system_name }})</div>
+    <pre class="whitespace-pre-wrap text-sm p-2 bg-gray-50 border rounded">{{ h.hyp }}</pre>
+  </div>
+
+  <!-- 右卡：提交參考譯文 -->
+  <form class="p-4 rounded-xl bg-white shadow space-y-3" hx-post="/a/submit" hx-trigger="submit" hx-target="#a_msg"
+    hx-swap="innerHTML" hx-on::after-request="if(event.detail.successful){ this.reset(); }">
+    <input type="hidden" name="hyp_id" value="{{ h.id }}" />
+    <input type="hidden" name="editor_uid" id="editor_uid" value="{{ uid }}" />
+
+    <label class="block text-sm font-medium">參考譯文（Gold Reference）</label>
+    <textarea name="zh" rows="8" class="w-full border rounded-lg p-2 text-sm" required></textarea>
+    <div class="text-xs text-gray-500">請完整保留佔位符：%1、%n、{name}、HTML 標記、助憶符號 & 等。</div>
+
+    <button class="mt-1 px-4 py-2 rounded-xl bg-black text-white">提交</button>
+
+    <div id="a_msg" class="text-sm text-gray-600"></div>
+
+    <details class="mt-1 text-sm text-gray-700">
+      <summary class="cursor-pointer font-medium">如何撰寫「參考譯文（Gold）」？</summary>
+      <ul class="list-disc ml-5 mt-2 space-y-1">
+        <li>保留所有佔位符/標記：%1、%n、{name}、%s、%d、&lt;b&gt;…&lt;/b&gt;。</li>
+        <li>若英文有快捷鍵 <code>&amp;</code>（如 <code>Copy (&amp;C)</code>），中文也保留一個 <code>&amp;</code>：<code>複製(&amp;C)</code>。
+        </li>
+        <li>省略號統一用單一字元 <code>…</code>。</li>
+        <li>示例：<code>Copy (&amp;C)</code> → <code>複製(&amp;C)</code>；<code>Hello, {name}!</code> →
+          <code>您好，{name}！</code></li>
+      </ul>
+    </details>
+  </form>
+</div>
+{% endblock %}

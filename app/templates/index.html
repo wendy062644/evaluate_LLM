@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">總覽</h1>
+<div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+  <div class="bg-white rounded-xl shadow p-4">
+    <div class="text-sm text-gray-500">Segments</div>
+    <div class="text-2xl font-semibold">{{ total_segments }}</div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4">
+    <div class="text-sm text-gray-500">Hypotheses</div>
+    <div class="text-2xl font-semibold">{{ total_hyps }}</div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4">
+    <div class="text-sm text-gray-500">Gold Refs</div>
+    <div class="text-2xl font-semibold">{{ total_refs }}</div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4">
+    <div class="text-sm text-gray-500">MQM Issues</div>
+    <div class="text-2xl font-semibold">{{ total_mqm }}</div>
+  </div>
+  <div class="bg-white rounded-xl shadow p-4">
+    <div class="text-sm text-gray-500">DA Scores</div>
+    <div class="text-2xl font-semibold">{{ total_da }}</div>
+  </div>
+</div>
+<div class="mt-8 text-sm text-gray-600">
+  <p>從導覽列進入 A 或 B 任務頁，開始建立參考或進行評分。</p>
+</div>
+{% endblock %}

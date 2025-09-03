@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="text-xl font-semibold mb-4">B. MQM / DA 評分</h1>
+
+<!-- UID -->
+<form class="mb-3 flex items-center gap-2">
+  <label class="text-sm">你的ID：</label>
+  <input type="text" id="uid" value="{{ uid }}" class="border rounded px-2 py-1 text-sm">
+  <a id="go" class="text-sm px-3 py-1 rounded bg-black text-white" href="/b?uid={{ uid }}">刷新</a>
+</form>
+<script>
+  const uidInput = document.getElementById('uid');
+  const go = document.getElementById('go');
+  uidInput.addEventListener('input', () => {
+    go.href = '/b?uid=' + encodeURIComponent(uidInput.value || 'demo');
+  });
+</script>
+
+<!-- 進度 / 占比卡片 -->
+<div class="mb-4" hx-get="/frag/progress?uid={{ uid }}" hx-trigger="load, every 10s" hx-swap="outerHTML"></div>
+
+</br>
+
+<!-- 主內容 -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+  <!-- 左卡：內容 -->
+  <div class="p-4 rounded-xl bg-white shadow space-y-3">
+    <!-- 標題列：Key + 下一筆（跳過） -->
+    <div class="flex items-center justify-between">
+      <div class="text-xs text-gray-500">Key</div>
+      <a class="text-xs px-2 py-1 rounded bg-gray-900 text-white" href="/b?uid={{ uid }}&skip={{ h.id }}"
+        title="跳過此筆並前往下一筆">下一筆（跳過）</a>
+    </div>
+    <div class="font-mono text-sm">{{ seg.seg_key }}</div>
+
+    <div class="text-xs text-gray-500">Source (EN)</div>
+    <pre class="whitespace-pre-wrap text-sm p-2 bg-gray-50 border rounded">{{ seg.src }}</pre>
+
+    {% if ref %}
+    <div class="text-xs text-gray-500">Reference (Gold)</div>
+    <pre class="whitespace-pre-wrap text-sm p-2 bg-gray-50 border rounded">{{ ref.text }}</pre>
+    {% endif %}
+
+    <div class="text-xs text-gray-500">Hypothesis ({{ h.system_name }})</div>
+    <textarea id="hypBox" class="w-full border rounded p-2 text-sm bg-gray-50" rows="6" readonly>{{ h.hyp }}</textarea>
+  </div>
+
+  <!-- 右卡：標註與打分 -->
+  <div class="p-4 rounded-xl bg-white shadow space-y-5">
+    <!-- MQM span 標註 -->
+    <form hx-post="/b/mqm" hx-trigger="submit" hx-target="#b_msg" hx-swap="innerHTML" class="space-y-2">
+      <input type="hidden" name="hyp_id" value="{{ h.id }}" />
+      <input type="hidden" name="segment_id" value="{{ seg.id }}" />
+      <input type="hidden" name="annotator_uid" id="annotator_uid" value="{{ uid }}" />
+      <input type="hidden" name="start_idx" id="start_idx" />
+      <input type="hidden" name="end_idx" id="end_idx" />
+
+      <div class="text-sm font-medium">MQM 標註</div>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="text-sm">類別
+          <select class="border rounded p-1 w-full" name="category" required>
+            <option>Accuracy</option>
+            <option>Fluency</option>
+            <option>Style</option>
+            <option>Functionality</option>
+          </select>
+        </label>
+        <label class="text-sm">嚴重度
+          <select class="border rounded p-1 w-full" name="severity" required>
+            <option>Minor</option>
+            <option>Major</option>
+            <option>Critical</option>
+          </select>
+        </label>
+      </div>
+      <label class="text-sm block">備註
+        <textarea class="border rounded p-2 w-full text-sm" name="note" rows="2"></textarea>
+      </label>
+      <div class="text-xs text-gray-500">在上方 Hypothesis 文字方塊中用滑鼠反白，即可自動填入起迄位置。</div>
+      <button class="px-4 py-2 rounded-xl bg-black text-white">新增 MQM Issue</button>
+    </form>
+
+    <!-- DA 分數 -->
+    <form hx-post="/b/da" hx-target="#b_msg" hx-swap="innerHTML" class="space-y-2 border-t pt-4">
+      <input type="hidden" name="hyp_id" value="{{ h.id }}" />
+      <input type="hidden" name="segment_id" value="{{ seg.id }}" />
+      <input type="hidden" name="annotator_uid" value="{{ uid }}" />
+      <label class="text-sm">DA 分數（0–100）
+        <input type="number" min="0" max="100" step="1" name="score" class="border rounded p-1 w-24">
+      </label>
+      <div class="text-xs text-gray-500">送出後若已評過會提示，並維持最後一次紀錄。</div>
+      <button class="px-3 py-1 rounded bg-gray-900 text-white">提交 DA</button>
+    </form>
+
+    <!-- 訊息區（固定在右卡內） -->
+    <div id="b_msg" class="text-sm text-gray-600"></div>
+  </div>
+</div>
+
+<script>
+  const box = document.getElementById('hypBox');
+  const s = document.getElementById('start_idx');
+  const e = document.getElementById('end_idx');
+  box.addEventListener('mouseup', () => {
+    s.value = box.selectionStart;
+    e.value = box.selectionEnd;
+  });
+</script>
+{% endblock %}
